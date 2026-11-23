@@ -126,6 +126,20 @@ Wait for user confirmation after each stage. Do not run all stages in one go.
 31. **Test order is always unit → integration → browser**: unit and integration are required for any published change; browser simulation is optional (depends on a browser) but recommended for UI changes (key paths + 0 console errors).
 32. **Automated test gate (2.2)**: before publishing, generate a `tests/plan.json` (`scripts/test-plan.mjs scaffold` from `docs/api.md`, then refine roles/permission/ui cases), run `api-test.mjs` + `permission-test.mjs` (mandatory) and `ui-smoke.mjs` (when a browser is available), and gate the publish with `verify-publish.mjs --plan tests/plan.json` — a failing case (especially a `noData` permission leak) blocks the release. Reports land in `reports/` (JSON + JUnit); never report "tests passed" without running them.
 
+33. **原型必须复刻 GewuMind Boot 2.3 后台壳**：左侧深色侧边栏（GewuMind Boot logo、系统设置、业务菜单）、顶部栏（面包屑、搜索、通知、用户）、内容区卡片；业务菜单在侧边栏，不能用顶部 tab 替代。原型与最终 `.ms` 页面必须使用同一套菜单结构和视觉骨架。
+
+34. **原型没有自动兜底**：原型 Agent 失败就停在原型工位返工，不能用学生选课或其他模板页面冒充。项目经理/运营内部审核合格后，才把原型链接发客户；客户确认后才允许生产。
+
+35. **原型分段生成**：Boot 2.3 外壳由确定性模板生成，模型只写 `prototype/content.html` 业务内容；外壳模板负责侧边栏/顶部栏，模型内容不得包含 html/body；失败重试，仍失败就停在原型工位，不允许兜底。
+
+36. **原型统一使用 Boot 2.3 外壳**：所有原型必须复用同一套侧边栏/顶部栏/系统菜单骨架，业务菜单名与生产 `sys_menu` 一致；模型只生成内容区，不得自建侧边栏、顶部栏或另一套菜单。
+
+37. **Boot UI design skill**: before designing pages, menus, prototypes, or generated apps, use `gewumind-boot-ui`. Overview belongs to `dashboard.ms`; business functions are separate sidebar menu pages, never one tabbed mega-page.
+
+38. **CRUD 风格统一**：所有 CRUD 列表/表单/详情必须遵循 `gewumind-boot-ui` 的 CRUD 契约：`n-card` + `n-data-table` + `n-form`，统一工具栏、操作列、分页、空态、错误态、权限和 API 返回结构；禁止每页自定义一套表格和表单。
+
+39. **CRUD 组件和分页不可缺**：列表必须使用 `n-data-table`，必须提供服务端分页（page/pageSize + rows/total），必须使用 `n-card`、`n-form`、`n-modal` 等 Boot 组件；禁止裸 `<table>`、禁止只有前端过滤没有分页。缺少任一项的 CRUD 页面不得通过设计评审。
+
 40. **History tables must snapshot names, not just IDs**: ledger/business records (check-in, site report, meeting, energy, approval, order, audit log) must store `xxx_name` alongside `xxx_id`, plus `xxx_sort` / `xxx_code` when stable ordering or a display code is needed. Query with `LEFT JOIN` + `coalesce(record.xxx_name, current.xxx_name)`; never store only IDs or `INNER JOIN` the master table. A `database.md` design without name-snapshot columns fails review.
 
 ## 6. Knowledge index
