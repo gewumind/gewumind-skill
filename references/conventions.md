@@ -15,6 +15,33 @@
 | 关联 | `xxx_id varchar(36)` + 注释说明关联表，**不写外键** |
 | 枚举字段 | 注释 `dict: <字典键>`；字典键必须在 database.md 字典清单有定义 |
 | 组织 | 用 `sys_office`（pid 层级 + type 字典），**禁止**新建 t_company/t_dept/t_team |
+| 流水/业务记录表 | 除 `xxx_id` 外**必须快照 `xxx_name`**（展示用；需要排序/编码时再带 `xxx_sort` / `xxx_code`）；基础数据改名、删除、调序后历史记录仍可读、可排序 |
+
+## 流水记录表（禁止只存 ID）
+
+签到、上报、例会、能耗、审批、订单、操作日志等**历史流水/业务记录**，写入时不能只存关联对象的 ID。
+
+| 必须 | 说明 |
+|---|---|
+| `xxx_id` | 关联主键，保留，用于数据权限和按 ID 过滤 |
+| `xxx_name` | **必须同时快照名称**；报表/小程序直接展示，不依赖基础表是否还在 |
+| `xxx_sort` / `xxx_code`（按需） | 需要稳定排序或展示编号时一并快照 |
+
+```sql
+-- ✅ 正确：ID + 名称 + 排序快照
+region_id      varchar(36)  DEFAULT NULL COMMENT '片区 ID（快照）',
+region_name    varchar(100) DEFAULT NULL COMMENT '片区名称快照（改名/删除后仍可读）',
+region_sort    int          DEFAULT NULL COMMENT '片区排序快照（历史报表顺序稳定）',
+station_id     varchar(36)  NOT NULL COMMENT '场站 ID',
+station_name   varchar(100) DEFAULT NULL COMMENT '场站名称快照',
+
+-- ❌ 错误：只有 ID，场站/片区一删除，历史记录就查不到名称
+station_id     varchar(36)  NOT NULL COMMENT '场站 ID'
+```
+
+查询时用 `LEFT JOIN` + `coalesce(记录.xxx_name, 当前.xxx_name)`，不要 `INNER JOIN` 基础表（基础数据删了会把历史记录整行过滤掉），也不要只 join 当前名称。
+
+**设计检查（database.md 必须体现）**：每张流水表都要列出 `xxx_id` 与 `xxx_name`；只写 `xxx_id` 视为设计不合格。
 
 ## API 规范
 

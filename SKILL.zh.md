@@ -130,6 +130,8 @@ description: 面向运行中的 GewuMind Boot（magic-api 低代码后端）开�
 28. **测试顺序恒为 单元 → 集成 → 浏览器模拟**：单元/集成是任何发布变更的必做项；浏览器模拟依赖环境可选，但涉及 UI 变更时推荐跑（关键路径 + 控制台 0 error）
 29. **自动化测试门禁（2.2）**：发布前用 `scripts/test-plan.mjs scaffold` 从 `docs/api.md` 生成 `tests/plan.json`（再补全 roles/permission/ui 用例），跑 `api-test.mjs` + `permission-test.mjs`（必跑）与 `ui-smoke.mjs`（有浏览器时），并用 `verify-publish.mjs --plan tests/plan.json` 做发布门禁——任一用例失败（尤其 `noData` 越权泄漏）即阻止发布。报告落 `reports/`（JSON + JUnit）；没跑过绝不报"测试通过"
 
+30. **流水记录不能只存 ID**：签到、上报、例会、能耗、审批、订单等历史记录，除 `xxx_id` 外必须同时快照 `xxx_name`（需要稳定排序/展示编号时再带 `xxx_sort` / `xxx_code`）。查询用 `LEFT JOIN` + `coalesce(记录.xxx_name, 当前.xxx_name)`，禁止只存 ID 或在报表里 `INNER JOIN` 基础表；`database.md` 设计里缺少名称快照字段视为不合格。
+
 ## 知识库索引（knowledge/）
 
 | 目录 | 内容 | 何时查 |

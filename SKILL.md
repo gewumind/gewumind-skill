@@ -126,6 +126,8 @@ Wait for user confirmation after each stage. Do not run all stages in one go.
 31. **Test order is always unit → integration → browser**: unit and integration are required for any published change; browser simulation is optional (depends on a browser) but recommended for UI changes (key paths + 0 console errors).
 32. **Automated test gate (2.2)**: before publishing, generate a `tests/plan.json` (`scripts/test-plan.mjs scaffold` from `docs/api.md`, then refine roles/permission/ui cases), run `api-test.mjs` + `permission-test.mjs` (mandatory) and `ui-smoke.mjs` (when a browser is available), and gate the publish with `verify-publish.mjs --plan tests/plan.json` — a failing case (especially a `noData` permission leak) blocks the release. Reports land in `reports/` (JSON + JUnit); never report "tests passed" without running them.
 
+40. **History tables must snapshot names, not just IDs**: ledger/business records (check-in, site report, meeting, energy, approval, order, audit log) must store `xxx_name` alongside `xxx_id`, plus `xxx_sort` / `xxx_code` when stable ordering or a display code is needed. Query with `LEFT JOIN` + `coalesce(record.xxx_name, current.xxx_name)`; never store only IDs or `INNER JOIN` the master table. A `database.md` design without name-snapshot columns fails review.
+
 ## 6. Knowledge index
 
 | Directory | Contents |

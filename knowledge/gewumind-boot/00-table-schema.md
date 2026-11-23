@@ -50,6 +50,24 @@ CREATE TABLE proj_product (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='产品表';
 ```
 
+### 流水/业务记录表：存 ID 也要存名称
+
+签到、上报、例会、能耗、审批、订单、操作日志等流水表，除关联 `xxx_id` 外**必须同时快照名称**（需要排序/编号时再存 `xxx_sort` / `xxx_code`）。
+
+```sql
+-- 能耗记录（正确示例）
+region_id    VARCHAR(36)  DEFAULT NULL COMMENT '片区 ID（快照）',
+region_name  VARCHAR(100) DEFAULT NULL COMMENT '片区名称快照',
+region_sort  INT          DEFAULT NULL COMMENT '片区排序快照',
+station_id   VARCHAR(36)  NOT NULL COMMENT '场站 ID',
+station_name VARCHAR(100) DEFAULT NULL COMMENT '场站名称快照',
+```
+
+原因：
+- 基础数据会改名、调整归属、被删除，只存 ID 的历史记录会显示空白或串行；
+- 报表/小程序查询应 `LEFT JOIN` 基础表并用 `coalesce(记录名称, 当前名称)` 兜底，不能用 `INNER JOIN`，否则基础数据删除后历史记录整行消失；
+- 排序同理：记录里存 `xxx_sort` 快照，历史月份就不会因为基础数据调整顺序而乱。
+
 ### 查询惯例
 - 所有业务查询**必须**带 `is_del = 0` 条件
 - 列表查询用 `db.page("""...""")`（详见 database skill）
